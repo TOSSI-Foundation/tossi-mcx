@@ -1,0 +1,61 @@
+# TossiCore MCX — example configuration (server one: our IMS's domain)
+configuration:
+  domain: ims.mnc001.mcc001.3gppnetwork.org
+  address: 192.168.1.111 # where the IMS and the phones reach TossiCore MCX
+  sip:
+    transport: udp
+    bind: 0.0.0.0
+    port: 5070
+    trusted: [192.168.1.111] # the S-CSCF: only its requests are taken
+  psi:
+    mcptt: mcptt
+    mcdata: mcdata
+    mcvideo: mcvideo
+  media: # each member of a call takes 4 ports
+    bind: 0.0.0.0
+    portMin: 40000
+    portMax: 40999
+  # the live groups: mcx-groups edits this file and the server reloads it within seconds (created from groups below
+  # on the first start; after that the file is the list)
+  # mission critical QoS for the apps (TossiCore MCX as an AF, internal/n5): voice 5QI 65, signalling 5QI 69.
+  # pcf is the PCF Service's ClusterIP: it changes when the core is reinstalled (sudo kubectl -n tossi-core get svc pcf)
+  n5:
+    pcf: https://10.43.75.134:29507
+    insecure: true
+    dnn: internet
+    notifListen: 0.0.0.0:7778
+    notifUri: http://192.168.1.111:7778/mcx-n5
+  groupsFile: /home/one/Aditya/mcx-certs/groups.yaml
+  groups: # until a group management server provides them
+    - id: sip:fire-team@ims.mnc001.mcc001.3gppnetwork.org
+      name: Fire team
+      members: # the two test phones
+        - sip:001010100007488@ims.mnc001.mcc001.3gppnetwork.org
+        - sip:001010100007489@ims.mnc001.mcc001.3gppnetwork.org
+  clientAccess: # TossiCore MCX's own SIP access for the MCX app: SIP over TLS 1.3, Authorization: Bearer <IdMS token>
+    bind: 0.0.0.0
+    port: 5071
+    certFile: /home/one/Aditya/mcx-certs/server.pem # made by cmd/mcx-certs; the app pins its CA (ca.pem)
+    keyFile: /home/one/Aditya/mcx-certs/server.key # mode 0600
+    flowTimer: 120s # keep-alive interval told to the app (RFC 5626 Flow-Timer)
+    maxBindings: 1000 # apps registered at once
+  idms: # identity management server (TS 33.180 shape): OIDC code + PKCE, ES256 access tokens
+    listen: 0.0.0.0:8443 # HTTPS, the clientAccess certificate
+    issuer: https://192.168.1.111:8443/idms # the iss of its tokens; routes under /idms
+    audience: tossi-mcx
+    signingKeyFile: /home/one/Aditya/mcx-certs/idms-signing.key # mode 0600
+    usersFile: /home/one/Aditya/mcx-certs/users.yaml # users: [{username, mcpttId, passwordHash}], mode 0600
+    tokenLifetime: 1h # the app re-registers with a fresh token before it ends
+    clients:
+      - clientId: tossi-mcx-android
+        redirectUri: org.tossi.mcx:/oauth2redirect
+  mcdata: # short data messages (SIP MESSAGE to sip:mcdata@<domain>) and files (HTTPS /mcdata/files on the idms port)
+    maxSdsBytes: 8192 # user data in one short message; anything larger goes as a file
+    queuePerUser: 200 # messages waiting for one signed-out user
+    messageTtl: 24h # how long a message waits for its recipient (in memory: a restart loses what waits)
+    filesDir: /home/one/Aditya/mcx-data/files # uploaded files + index.json (made 0700); "" = no files
+    maxFileBytes: 52428800 # 50 MiB per file
+    filesQuota: 2147483648 # 2 GiB for all files
+    fileTtl: 168h # a file is deleted 7 days after its upload
+logger:
+  level: info

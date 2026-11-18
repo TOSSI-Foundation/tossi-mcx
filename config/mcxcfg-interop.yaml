@@ -1,0 +1,46 @@
+# TossiCore MCX - temporary interop instance on server one, beside the live one (which keeps 5070/5071/8443/40000+).
+# Start:  ./bin/tossi-mcx-next -cfg config/mcxcfg-interop.yaml
+# Same certificates and users as the live instance; its own ports. The IMS edge takes requests from 127.0.0.1 only.
+configuration:
+  domain: ims.mnc001.mcc001.3gppnetwork.org
+  address: 192.168.1.111 # where the phones reach this instance (SDP answers)
+  sip:
+    transport: udp
+    bind: 0.0.0.0
+    port: 5170
+    trusted: [127.0.0.1] # no S-CSCF in front of this instance
+  psi:
+    mcptt: mcptt
+    mcdata: mcdata
+    mcvideo: mcvideo
+  media: # each member of a call takes 4 ports: 25 members at once
+    bind: 0.0.0.0
+    portMin: 41000
+    portMax: 41099
+  groups:
+    - id: sip:fire-team@ims.mnc001.mcc001.3gppnetwork.org
+      name: Fire team
+      members:
+        - sip:001010100007488@ims.mnc001.mcc001.3gppnetwork.org
+        - sip:001010100007489@ims.mnc001.mcc001.3gppnetwork.org
+  clientAccess:
+    bind: 0.0.0.0
+    port: 5171
+    certFile: /home/one/Aditya/mcx-certs/server.pem
+    keyFile: /home/one/Aditya/mcx-certs/server.key
+    flowTimer: 120s
+    maxBindings: 100
+  idms:
+    listen: 0.0.0.0:8543
+    issuer: https://192.168.1.111:8543/idms
+    audience: tossi-mcx
+    signingKeyFile: /home/one/Aditya/mcx-certs/idms-signing.key
+    usersFile: /home/one/Aditya/mcx-certs/users.yaml
+    tokenLifetime: 1h
+    clients:
+      - clientId: tossi-mcx-android
+        redirectUri: org.tossi.mcx:/oauth2redirect
+  mcdata:
+    filesDir: /home/one/Aditya/mcx-interop-data/files # its own: the interop run never touches the live files
+logger:
+  level: info
