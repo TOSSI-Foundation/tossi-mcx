@@ -2,7 +2,7 @@ module github.com/TOSSI-Foundation/tossi-mcx
 
 go 1.26.0
 
-replace github.com/TOSSI-Foundation/Tossi-libs => ../../Tossi-libs
+replace github.com/TOSSI-Foundation/Tossi-libs => ../tossi-libs
 
 require (
 	github.com/TOSSI-Foundation/Tossi-libs v0.0.0-00010101000000-000000000000
