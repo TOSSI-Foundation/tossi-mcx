@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # TossiCore MCX: the server (tossi-mcx) and its admin tools (mcx-certs, mcx-users, mcx-groups, mcx-passwd), built with
-# TossiCore's Tossi-libs (build context "tossilibs", as for every TossiCore NF: go.mod replaces it with ../../Tossi-libs).
+# TossiCore's Tossi-libs (build context "tossilibs", as for every TossiCore NF: go.mod replaces it with ../tossi-libs, so /go/src/tossi-libs).
 FROM golang:1.27.1-bookworm@sha256:648f440f42a0958804efb24df176f806f9d353b41f1c0627f666428e40310f6b AS builder
 
 WORKDIR /go/src/mcx
-COPY --from=tossilibs . /go/Tossi-libs
+COPY --from=tossilibs . /go/src/tossi-libs
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
