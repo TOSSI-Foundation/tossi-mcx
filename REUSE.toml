@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 coRAN LABS Private Limited
+# SPDX-FileCopyrightText: 2026 TOSSI Foundation
+# SPDX-License-Identifier: Apache-2.0
+
+version = 1
+
+[[annotations]]
+path = ["go.mod", "go.sum", "VERSION", ".gitignore", ".dockerignore", "config/*.yaml"]
+SPDX-FileCopyrightText = ["2026 coRAN LABS Private Limited", "2026 TOSSI Foundation"]
+SPDX-License-Identifier = "Apache-2.0"
