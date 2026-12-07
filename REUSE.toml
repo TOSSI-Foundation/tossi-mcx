@@ -7,3 +7,9 @@ version = 1
 path = ["go.mod", "go.sum", "VERSION", ".gitignore", ".dockerignore", "config/*.yaml"]
 SPDX-FileCopyrightText = "2026 TOSSI Foundation"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "NOTICE.txt"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 TOSSI Foundation"
+SPDX-License-Identifier = "Apache-2.0"
